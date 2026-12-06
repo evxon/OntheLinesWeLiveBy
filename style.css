@@ -1,0 +1,380 @@
+/* ---------- RESET ---------- */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: #fff;
+    color: #111;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 300;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+}
+
+/* ---------- FIVE-COLUMN LAYOUT ---------- */
+
+.page {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    width: 100%;
+    height: 100vh;
+}
+
+/* ---------- COLUMNS ---------- */
+
+.section {
+    position: relative;
+    height: 100vh;
+    min-width: 0;
+    padding: 24px 18px;
+    border-right: 1px solid transparent;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.section::-webkit-scrollbar {
+    display: none;
+}
+
+/* ---------- HOVER REVEAL ---------- */
+
+.section > * {
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.section:hover > * {
+    opacity: 1;
+}
+
+/* ---------- TEXT ---------- */
+
+.section p {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 1.3;
+    margin-bottom: 1em;
+}
+
+/* ---------- POLO ---------- */
+
+.polo-images {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.polo-images img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* Extra space after the first two Polo images */
+.section > .polo-images {
+    margin-bottom: 40px;
+}
+
+.polo-rule-text > p:last-of-type {
+    margin-bottom: 40px;
+}
+.polo-rule-text > p:not(.polo-translation-toggle) {
+    font-size: 12px;
+    font-style: italic;
+}
+/* ---------- TERRITORY ---------- */
+
+.territory-title {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    font-weight: 300;
+    line-height: 1.2;
+    margin-bottom: 18px;
+}
+
+.territory-content {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 1.3;
+}
+
+.territory-images {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.territory-images img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* PEOPLE: larger body text with deliberate typographic hierarchy */
+/* Distinction title */
+.people-title {
+    font-family: Arial, sans-serif;
+    font-size: clamp(64px, 12vw, 180px);
+    font-weight: 400;
+    line-height: 0.8;
+    letter-spacing: -0.08em;
+    margin: 0 0 48px;
+}
+
+/* Selected words */
+.people-word {
+    display: inline-block;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 1.05em;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    transform-origin: center;
+    transition: transform 0.3s ease, font-weight 0.3s ease;
+    position: relative;
+}
+
+/* Words that grow and become bold */
+.people-word-grow:hover {
+    transform: scale(2.5);
+    font-weight: 700;
+    z-index: 100;
+}
+
+/* Words that shrink and become bold */
+.people-word-shrink:hover {
+    transform: scale(0.5);
+    font-weight: 700;
+    z-index: 100;
+}
+
+/* ---------- PEOPLE IMAGES ---------- */
+
+.people-images {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    width: 100%;
+    margin-top: 24px;
+}
+
+.people-images img {
+    display: block;
+    width: auto;
+    height: 90px;
+    max-width: 22%;
+    object-fit: contain;
+}
+
+/* ---------- PRIVACY FLIP IMAGES ---------- */
+
+.privacy-images {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.privacy-card {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    perspective: 1000px;
+    text-align: left;
+}
+
+.privacy-card-inner {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 240px;
+    transform-style: preserve-3d;
+    transition: transform 0.65s ease;
+}
+
+.privacy-card.is-flipped .privacy-card-inner {
+    transform: rotateY(180deg);
+}
+
+.privacy-card img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.privacy-card .privacy-back {
+    position: absolute;
+    inset: 0;
+    transform: rotateY(180deg);
+}
+
+.privacy-card:focus-visible {
+    outline: 1px solid #111;
+    outline-offset: 4px;
+}
+
+.polo-translation-toggle {
+    cursor: pointer;
+}
+
+.polo-translation-toggle:focus-visible {
+    outline: 1px solid #111;
+    outline-offset: 2px;
+}
+
+/* TERRITORY: images sit within the text and can be moved */
+.territory-content {
+    display: flow-root;
+}
+
+.territory-drag-image {
+    float: left;
+    width: 40%;
+    height: auto;
+    margin: 0 12px 8px 0;
+    cursor: default;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    shape-outside: margin-box;
+}
+
+.territory-drag-image:focus-visible {
+    outline: 1px solid #111;
+    outline-offset: 3px;
+}
+
+
+/* ---------- RESPONSIVE ---------- */
+
+@media (max-width: 800px) {
+    body {
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+
+    .page {
+        width: 100%;
+        min-width: 800px;
+    }
+
+    .section {
+        padding: 20px 14px;
+    }
+}
+
+/* TERRITORY: subtle resize interaction indicator */
+.territory-drag-image {
+    position: relative;
+    cursor: grab;
+}
+
+/* Resize cursor near the right edge */
+.territory-drag-image:hover {
+    cursor: ew-resize;
+}
+
+/* Small visual indicator */
+.territory-drag-image::after {
+    content: "↔";
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    font-size: 16px;
+    color: white;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+/* ---------- PEOPLE: PARAGRAPH HOVER ---------- */
+
+/* ---------- PEOPLE: PARAGRAPH HOVER ---------- */
+
+.people-content .people-text {
+    font-size: 9px;
+    line-height: 1.4;
+    font-weight: 300;
+    cursor: default;
+    transition: font-size 0.3s ease,
+                font-weight 0.3s ease,
+                line-height 0.3s ease;
+}
+
+/* Enlarge the entire paragraph on hover */
+.people-content .people-text:hover {
+    font-size: 20px;
+    line-height: 1.05;
+    font-weight: 700;
+}
+
+/* Remove individual word effects */
+.people-content .people-word,
+.people-content .people-word-grow,
+.people-content .people-word-shrink {
+    display: inline;
+    font-size: inherit !important;
+    font-weight: inherit !important;
+    transform: none !important;
+    transition: none !important;
+    position: static !important;
+    z-index: auto !important;
+}
+
+/* PEOPLE: image hover enlargement */
+.people-images {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    width: 100%;
+    margin-top: 24px;
+}
+
+.people-images img {
+    display: block;
+    width: auto;
+    height: 90px;
+    max-width: 22%;
+    object-fit: contain;
+    position: relative;
+    transition: transform 0.4s ease;
+    transform-origin: center;
+    cursor: pointer;
+}
+
+.people-images img:hover {
+    transform: scale(2.5);
+    z-index: 100;
+}
+/* ---------- GENERATION: QUILT IMAGES ---------- */
+
+.quilt-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    margin: 24px 0;
+}
