@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invisible Lines</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* PRIVACY: full-width images stacked vertically over the essay */
+        .privacy-content {
+            position: relative;
+        }
+
+        .privacy-text {
+            position: relative;
+            z-index: 1;
+        }
+
+        .privacy-images {
+            position: absolute;
+            top: -24px;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            width: 100%;
+            pointer-events: none;
+        }
+
+        .privacy-card {
+            display: block;
+            position: relative;
+            flex: 0 0 auto;
+            width: 100%;
+            height: auto;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+            overflow: hidden;
+            pointer-events: auto;
+            opacity: 1;
+            transition: opacity 0.5s ease;
+        }
+
+        .privacy-card img {
+            display: block;
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .privacy-card.is-hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .privacy-card:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: -4px;
+        }
+
+        /* POLO: click to switch between Persian and English */
+        .polo-translation-toggle {
+            cursor: pointer;
+        }
+
+        .polo-translation-toggle:focus-visible {
+            outline: 1px solid #111;
+            outline-offset: 2px;
+        }
+
+        /* POLO: click image to flip to its back image */
+        .polo-flip {
+            display: inline-block;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+            perspective: 1000px;
+        }
+
+        .polo-flip img {
+            display: block;
+            width: 100%;
+            height: auto;
+            backface-visibility: hidden;
+            transition: transform 0.5s ease;
+        }
+
+        .polo-flip .polo-image-back {
+            display: none;
+        }
+
+        .polo-flip.is-flipped .polo-image-front {
+            display: none;
+        }
+
+        .polo-flip.is-flipped .polo-image-back {
+            display: block;
+        }
+
+        .polo-flip:focus-visible {
+            outline: 1px solid #111;
+            outline-offset: 2px;
+        }
+
+        /* GENERATION: cursor-following line */
+        .generation-section {
+            position: relative;
+        }
+
+        .generation-trail {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            z-index: 3;
+            pointer-events: none;
+            overflow: visible;
+        }
+
+        .generation-trail path {
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            opacity: 0.45;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="page">
+
+<!-- POLO -->
+<section class="section">
+    <p class="section-text">
+        <span class="polo-translation-toggle" role="button" tabindex="0">
+            <span class="polo-persian" style="font-weight: 900;">
+                rōz-ēw abāg aburnāy zādagān ī wāspuhragān ī ardaxšīr ohrmazd ō asprēs šud ud čawgān kard. ardaxšīr abāg mowbedān mowbed ud artēštārān sālār was āzādān ud wuzurgān ānōh nišast ud ō awēšān hamē nigerīd. ohrmazd az awēšān aburnāyagān pad aswārīh čēr ud nibardag būd. abāyēd būdan rāy ēk az awēšān čawgān ō gōy zad ud gōy ō kanār ī ardaxšīr ōbast. ardaxšīr ēč tis-ēw nē paydāgēnīd ud aburnāyagān tušt mānd hēnd ud škōh ī ardaxšīr rāy kas nē ayārīd frāz šawēd. ohrmazd wistāxīhā šud ud gōy abar grift, wistāxīhā zad ud wāng kard.
+            </span>
+
+            <span class="polo-english" hidden>
+                One day, Ohrmazd went to the polo ground (<strong><em>asprēs</em></strong>) with the noble youths of Ardashir and played polo (<strong><em>čawgān</em></strong>). Ardashir sat there with the Chief Priest, the Commander of the Warriors, and many nobles and grandees, watching them. Ohrmazd was superior and more skilled in horsemanship than those youths. By destiny, one of them struck the ball with his polo mallet (<strong><em>čawgān ō gōy zad</em></strong>), and the ball (<strong><em>gōy</em></strong>) fell beside Ardashir. Ardashir showed no reaction, and the youths stood silent; out of awe for Ardashir, none dared to step forward. Ohrmazd went forward boldly, picked up the ball (<strong><em>gōy</em></strong>), struck it confidently, and let out a shout [of joy].
+            </span>
+        </span>
+    </p>
+
+    <div class="polo-images">
+        <button class="polo-flip" type="button" aria-label="Flip Polo image 1">
+            <img class="polo-image-front" src="image/1.jpg" alt="Polo image 4">
+            <img class="polo-image-back" src="image/he1.png" alt="Back of Polo image 1">
+        </button>
+
+        <button class="polo-flip" type="button" aria-label="Flip Polo image 2">
+            <img class="polo-image-front" src="image/2.jpg" alt="Polo image 5">
+            <img class="polo-image-back" src="image/he2.png" alt="Back of Polo image 2">
+        </button>
+    </div>
+
+    <div class="polo-rule-text">
+        <p class="polo-translation-toggle" role="button" tabindex="0">
+            <span class="polo-persian" style="font-weight: 900;">
+                ēw rāh ī gōy, rāh ī raftan ī gōy ast, yā ān rāh kē pīš yā pas az har zamānī rawēd. čūn gōy ī mordag pas az ān kē ō ān zadag ud nē zadag būd, ō bāzī āwarēd, rāh ī gōy ān rāh dānēnd kē aswār pad ān rawišnīh būd kū gōy zadag būd. čūn gōy andar bāzī ōstēd ud nē rawēd, rāh ī gōy ān rāh ast kū gōy pīš az ōstādan pad ān rawišnīh raft.
+            </span>
+
+            <span class="polo-english" hidden>
+                The line of the ball is the line of its course or that line
+                produced forward or backward at any moment. When
+                a dead ball has been put into play through being hit at
+                and missed, the line is considered to be in the direc-
+                tion in which the player was riding when the ball was
+                hit at. If the ball becomes stationary while remaining in
+                play, the line of the ball is that line upon which it was
+                traveling before stopping.
+            </span>
+        </p>
+
+
+        <p>
+            a. At each moment of the game there shall exist as between any two or more players in the proximity of the ball a Right of Way, which shall be considered to extend ahead of the player(s) entitled to it, and in the direction in which that player or those players is or are riding.
+        </p>
+
+        <p>
+            b. The Right of Way, which is awarded in subsections (e),(f), (g), and (h) below, is not to be confused with the line of the ball, nor does it depend on who last hit the ball.
+        </p>
+
+        <p>
+            c. No player shall enter or cross the Right of Way except at such speed and distance that creates not the slightest risk of a collision or danger to any player.
+        </p>
+
+        <p>
+            d. When the Line of the Ball changes and, as a result, the Right of Way changes, an opponent must be granted the necessary time to clear the new Right of Way. Note: A player in possession of the ball on his offside may move the ball at any angle to the left, and the trailing opponent may only play the ball on his nearside. A player clearing the Right of Way may make no offensive or defensive play in doing so.
+        </p>
+        <div class="polo-images">
+            <button class="polo-flip" type="button" aria-label="Flip Polo image 3">
+                <img class="polo-image-front" src="image/polo3.jpg" alt="Polo image 4">
+                <img class="polo-image-back" src="image/3.jpg" alt="Back of Polo image 3">
+            </button>
+
+            <button class="polo-flip" type="button" aria-label="Flip Polo image 4">
+                <img class="polo-image-front" src="image/polo4.jpg" alt="Polo image 5">
+                <img class="polo-image-back" src="image/4.jpg" alt="Back of Polo image 4">
+            </button>
+        </div>
+    </div>
+</section>
+<!-- TERRITORY -->
+<section class="section">
+    <div class="territory-content">
+
+        <img
+            class="territory-drag-image"
+            src="image/mountain0.png"
+            alt="Swiss glacier"
+            draggable="false"
+            tabindex="0"
+            aria-label="Drag glacier image up or down"
+        >
+
+        <p class="section-text">
+            Glaciers in Switzerland are shrinking at a “mind-blowing” rate. A total of 10% of their ice volume has disappeared over a period of just two years as a combination of low snowfall and soaring temperatures cause unprecedented melting, according to figures released Thursday. In 2023, the country’s glaciers lost 4% of their total volume, according to data from the Swiss Commission for Cryosphere Observation of the Swiss Academy of Sciences.
+        </p>
+
+        <div class="territory-image-wrap">
+            <img
+                class="territory-drag-image"
+                src="image/mountain1.png"
+                alt="Swiss glacier landscape"
+                draggable="false"
+                tabindex="0"
+                aria-label="Drag or resize glacier image"
+            >
+        </div>
+
+        <p class="section-text">
+            This level melting is second only to the record set in 2022, when 6% of glaciers were destroyed. To put this into perspective, Swiss glaciers have lost as much ice over this two-year period as was lost over the three decades between 1960 and 1990. “The losses we’ve seen in 2022 and 2023 are simply mind-blowing and beyond everything we have experienced so far,” said Matthias Huss, head of the Swiss Glacier Monitoring Network (GLAMOS), an organization that collects and evaluates glacier data and works with the Swiss Academy of Sciences. “Even though glaciers have constantly and quickly been losing mass for many decades, this is a tremendous acceleration,” he told CNN, adding these extremes “would have been impossible without climate change.”
+        </p>
+
+        <img
+            class="territory-drag-image"
+            src="image/mountain2.png"
+            alt="Swiss mountain glacier"
+            draggable="false"
+            tabindex="0"
+            aria-label="Drag glacier image up or down"
+        >
+
+        <p class="section-text">
+            The two extreme years have led to glacier tongues collapsing and many small glaciers in the country disappearing altogether. The St. Annafirn glacier, for example, in the Uri canton in central Switzerland, has shrunk so much that GLAMOS has stopped monitoring it. Ice loss was even recorded at high altitudes, which usually don’t see such declines. Several meters of ice disappeared in southern Valais and the Engadin valley at altitudes of more than 3,200 meters (10,500 feet), according to GLAMOS. The losses, which affect glaciers across the country, have come after a winter with very low snow. Snow levels in the second half of February reached a record low, at around 30% of the long-term average. This was followed by a summer of high temperatures. A very hot and dry June meant snow melted two to four weeks earlier than usual, according to GLAMOS.
+        </p>
+
+        <p class="section-text">
+            In August, a weather balloon launched by the national meteorological service, MétéoSuisse, had to climb 5,298 meters (17,382 feet) before the temperature fell to 0 degrees Celsius (32 Fahrenheit) - marking the highest “zero degree” line since records began. High temperatures, which continued into September, meant that summer snowfalls melted quickly.
+        </p>
+
+        <p class="section-text">
+            The huge glacier melt of the last two years has stark implications. It “means a significant re-shaping of the high-alpine landscape,” Huss said. It is creating dangerous conditions with unstable rock threatening dangerous rockslides. Receding glaciers are also leading to grim discoveries. In July, the remains of a German mountain climber who went missing 37 years ago while hiking along Switzerland’s famous Matterhorn were recovered.
+        </p>
+
+    </div>
+</section>
+
+<!-- PEOPLE / DISTINCTION -->
+<section class="section">
+    <div class="people-content">
+
+        <p class="section-text people-text">
+            The way people occupy space is often shaped by their
+            <span class="people-word people-word-grow">social</span>
+            <span class="people-word people-word-grow">position</span>,
+            <span class="people-word people-word-grow">cultural</span>
+            background, and sense of
+            <span class="people-word people-word-grow">belonging</span>.
+            Physical gestures, posture, movement, and personal
+            <span class="people-word people-word-grow">presence</span> can
+            communicate
+            <span class="people-word people-word-grow">confidence</span>,
+            <span class="people-word people-word-grow">authority</span>, or
+            <span class="people-word people-word-shrink">submission</span>.
+            Even the amount of space someone feels
+            <span class="people-word people-word-grow">entitled</span> to
+            occupy can reflect their place within a social
+            <span class="people-word people-word-grow">hierarchy</span>.
+            These distinctions are not always defined by physical
+            <span class="people-word people-word-grow">boundaries</span>.
+            They are learned through social
+            <span class="people-word people-word-grow">expectations</span>
+            and everyday interactions, influencing how people move through
+            shared environments, relate to others, and understand where they
+            <span class="people-word people-word-grow">belong.</span>
+        </p>
+
+        <p class="section-text people-text">
+            One’s relationship to the
+            <span class="people-word people-word-grow">social</span>
+            <span class="people-word people-word-grow">world</span> and to
+            one’s proper place in it is never more clearly expressed than in
+            the space and time one feels
+            <span class="people-word people-word-grow">entitled</span> to
+            take from others; more precisely, in the space one
+            <span class="people-word people-word-grow">claims</span> with
+            one’s body in physical space, through a bearing and gestures
+            that are
+            <span class="people-word people-word-shrink">self-assured</span>
+            or reserved,
+            <span class="people-word people-word-grow">expansive</span> or
+            <span class="people-word people-word-grow">constricted</span>
+            (“presence” or
+            <span class="people-word people-word-shrink">“insignificance”</span>)
+            and with one’s speech in time, through the
+            <span class="people-word people-word-grow">interaction</span>
+            time one appropriates and the self-assured or
+            <span class="people-word people-word-grow">aggressive</span>,
+            careless or unconscious way one appropriates it.
+        </p>
+
+        <p class="section-text people-text">
+            One only has to describe the tastes of
+            <span class="people-word people-word-grow">necessity</span> as if
+            they were tastes of
+            <span class="people-word people-word-shrink">luxury</span>
+            (which inevitably happens whenever one ignores the modality of
+            practices) 12 to produce false coincidences between the two
+            <span class="people-word people-word-grow">extreme</span>
+            positions in social
+            <span class="people-word people-word-grow">space</span>:
+            fertility or celibacy is an
+            <span class="people-word people-word-grow">elective</span>
+            luxury in one case, an effect of
+            <span class="people-word people-word-shrink">privation</span>
+            in the other.
+        </p>
+
+        <p class="section-text people-text">
+            For the women of the
+            <span class="people-word people-word-grow">privileged</span>
+            classes, work is a
+            <span class="people-word people-word-grow">choice</span>, as is
+            shown by the fact that ‘the rate of female employment does not
+            decline as status rises). This example should be borne in mind
+            when reading
+            <span class="people-word people-word-grow">statistics</span>
+            in which the nominal
+            <span class="people-word people-word-grow">identity</span>
+            imposed by uniform questioning conceals totally different
+            <span class="people-word people-word-grow">realities</span>,
+            as often happens when one moves from one extreme of social
+            space to the other. If in one case women who work say they are
+            in favour of women working, whereas in the other they may work
+            while saying they are against it, this is because the work to
+            which working-class women are tacitly referring is the only
+            sort they can expect, i.e.,
+            <span class="people-word people-word-grow">unpleasant</span>,
+            <span class="people-word people-word-grow">poorly</span> paid
+            work, which has nothing in common with what ‘work’ implies for
+            bourgeois women. To give an idea of the ideological
+            <span class="people-word people-word-grow">effects</span> which
+            the essentialist and anti-genetic dominant vision produces
+            when, consciously or unconsciously, it
+            <span class="people-word people-word-grow">naturalizes</span>
+            the taste of necessity, converting it into a natural
+            <span class="people-word people-word-grow">inclination</span>
+            simply by dissociating it from its economic and social
+            raisons d’etre, one only has to recall a social psychology
+            experiment which showed that the same act, that of giving
+            blood, is seen as
+            <span class="people-word people-word-grow">voluntary</span>
+            or <span class="people-word people-word-shrink">forced</span>
+            depending on whether it is performed by members of the
+            privileged classes or the working classes.
+        </p>
+        <!-- DISTINCTION IMAGES -->
+        <div class="people-images">
+            <img src="image/new1.png" alt="Distinction image 1">
+            <img src="image/new2.png" alt="Distinction image 2">
+            <img src="image/new3.png" alt="Distinction image 3">
+            <img src="image/new4.png" alt="Distinction image 4">
+            <img src="image/new5.png" alt="Distinction image 5">
+            <img src="image/new6.png" alt="Distinction image 6">
+        </div>
+    </div>
+</section>
+        <!-- PRIVACY -->
+        <section class="section">
+            <div class="privacy-content">
+
+                <div class="privacy-text">
+                    <p class="section-text">
+                        Where does the line exist between public and private? At which point does photography become voyeurism, or even exploitation? When you live in the Zinc Building, a glass-fronted set of apartments in New York’s TriBeCa district, this question has just been thrown into sharp relief by a new exhibition at the Julie Saul gallery in Chelsea.
+                    </p>
+
+                    <p class="section-text">
+                        Arne Svenson, a photographer living on the second floor of a building opposite the Zinc Building, used a telephoto lens to capture images of the residents of the Zinc Building from his flat. These have now been curated and exhibited at the Julie Saul gallery under the title ‘The Neighbors’. None of the subjects can be identified from their images, and Svenson maintains that by living in a glass-fronted building, they are putting themselves on a stage:
+                    </p>
+
+                    <p class="section-text">
+                        For my subjects there is no question of privacy; they are performing behind a transparent scrim on a stage of their own creation with the curtain raised high. The Neighbors don’t know they are being photographed; I carefully shoot from the shadows of my home into theirs.
+                    </p>
+
+                    <p class="section-text">
+                        For the residents of the Zinc Building, however, there is a distinct feeling that their privacy has been violated and consequently they are contemplating legal action. The feeling seems to be that there is a difference between an odd stolen glance and a concerted campaign to document their lives from the shadows. Even if they cannot be identified, it feels creepy.
+                    </p>
+
+                    <p class="section-text">
+                        Bearing in mind I’m in no way a legal expert and certainly not one in New York law, I think that there are two critical factors here; first, that Svenson took these photos from his own flat; second, that the images were captured using a long lens. Would someone standing on the street, without optical assistance, have been able to discern these scenes? If this weren’t the case then the residents’ expectations of privacy were reasonable and their sense of intrusion justified. Legality aside, from an ethical standpoint Svenson’s location adds a distinct element of voyeurism and exploitation to his actions: he observed them purposefully and secretly from the security of his own flat.
+                    </p>
+
+                    <p class="section-text">
+                        Even if Svenson’s actions are deemed legal, it is ethically dubious situations such as these, which provoke a sense of violation in the public, that leave photographers facing a barrage of abuse and do nothing to support or promote our rights to shoot in public. To say that we should never push the boundaries and paint ourselves into a photography-less corner would be foolish and detrimental to the medium. Rather, we need to be respectful of our subjects; just because we can do something doesn’t mean that we should
+                    </p>
+                </div>
+
+                <div class="privacy-images" aria-label="Click each image to reveal the text beneath it">
+                    <button class="privacy-card" type="button" aria-label="Reveal text beneath image 1">
+                        <img src="image/1.png" alt="">
+                    </button>
+
+                    <button class="privacy-card" type="button" aria-label="Reveal text beneath image 2">
+                        <img src="image/2.png" alt="">
+                    </button>
+
+                    <button class="privacy-card" type="button" aria-label="Reveal text beneath image 3">
+                        <img src="image/3.png" alt="">
+                    </button>
+
+                    <button class="privacy-card" type="button" aria-label="Reveal text beneath image 4">
+                        <img src="image/4.png" alt="">
+                    </button>
+
+                    <button class="privacy-card" type="button" aria-label="Reveal text beneath image 5">
+                        <img src="image/5.png" alt="">
+                    </button>
+
+                    <button class="privacy-card" type="button" aria-label="Reveal text beneath image 6">
+                        <img src="image/6.png" alt="">
+                    </button>
+
+                    <button class="privacy-card" type="button" aria-label="Reveal text beneath image 7">
+                        <img src="image/7.png" alt="">
+                    </button>
+
+                    <button class="privacy-card" type="button" aria-label="Reveal text beneath image 8">
+                        <img src="image/8.png" alt="">
+                    </button>
+
+                    <button class="privacy-card" type="button" aria-label="Reveal text beneath image 9">
+                        <img src="image/9.png" alt="">
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- GENERATION -->
+        <section class="section generation-section">
+
+            <div class="generation-content">
+
+                <p class="section-text">
+                    “You girls are good at running a big broken field,”
+                    my grandma says, watching us dodge between the
+                    sewing machine, ironing board, and each other. Her
+                    brown, tapered eyes light up, radiating a childlike joy
+                    she has yet to lose.
+                </p>
+                
+
+                <p class="section-text">
+                    It is a bright and crisp January day when the family
+                    matriarchs descend on a Connecticut cape house to
+                    take part in the centuries-old community tradition of
+                    the quilting bee. For generations, quilting bees have
+                    provided women space to gather, talk, and contribute
+                    their artistic capabilities to making a quilt, often as
+                    a way of completing the project more quickly than
+                    would be possible alone. At ninety-six years old, my
+                    grandma, Jinx, has the most important job of the
+                    weekend: making coffee. Across the street at the local
+                    marina, boats rock sleepily on the Long Island Sound.
+                    Their white covers gleam in the sun while seagulls
+                    float above, unaware of the chaos inside.
+                </p>
+
+                <p class="section-text">
+                    “Dong…dong…” The soft, usually charming toll of my
+                    Uncle Alan’s grandfather clock now sounds impatient,
+                    reminding me we only have three days and no written
+                    instructions. Luckily, my mom, Susie, and her two older
+                    sisters, Annie and Joanie, have planned this quilt for
+                    decades and can rely on their years of experience and
+                    inherited wisdom. Each sister grapples with the “family
+                    curse”: a head of thick, curly, frizzy hair which grow
+                    bigger and wilder as the day goes on. Hair clips simply
+                    give up, launching themselves to opposite ends of the
+                    room. As the Hadcock women bustle between rooms and
+                    floors of the house, their voices grow louder and start
+                    to sync in cadence, which typically lasts until the
+                    minivans are packed and it’s time for the families to
+                    head back to their own homes. We reorganize our work
+                    often to avoid mistakes.
+                </p>
+
+                <p class="section-text">“Wait, is that even pink?”</p>
+                <p class="section-text">“Dark, medium, light.”</p>
+                <p class="section-text">“That’s weird. Is it my eyes? What’s going on?”</p>
+                <p class="section-text">“I’m coming through with my coffee.”</p>
+                <p class="section-text">“3 1/2 and a smidgen.”</p>
+                <p class="section-text">“Is this long enough? Did we just screw up?”</p>
+                <p class="section-text">“Sh**!”</p>
+
+                <img class="quilt-image" src="image/qiult.jpg" alt="Quilt image 1">
+
+                <p class="section-text">
+                    I settle into my designated couch corner surrounded by
+                    pins, scissors, split pink threads, and reading glasses to
+                    practice embroidering my name in a hoop. Joanie and her
+                    trusty Singer sewing machine, circa 1969, bask in light
+                    below a picture window. She comes to check on my
+                    handiwork. I’ve only finished the first letter, S. “Oh,
+                    you dope,” Joanie says, dismayed. Apparently, stitching
+                    the tie-off knot in front of the fabric is a rookie mistake.
+                    I try again on the letter A, realizing I better improve
+                    quickly if I want to be allowed to help with all the
+                    embroidery work we have to do.
+                </p>
+
+
+                <p class="section-text">
+                    My family’s oldest surviving quilt was passed down from
+                    my great-great-grandmother, Estelle, who was born in
+                    Mount Morris, Michigan, in 1868. Estelle was the second
+                    of eight children, and her father fought for the Union in
+                    the Civil War. Like many of the hardworking women in
+                    my family, Estelle was a farm girl to the core. She and
+                    her husband attempted to move to Chicago in the early
+                    1900s to make “big money,” something we learned in
+                    audio recordings made by my grandfather, Dean Joe,
+                    before he died. They only lasted a few years there,
+                    returning by train with livestock purchased from the
+                    Chicago stockyard. Estelle and her four children walked
+                    the animals the final fifteen miles back to the farm,
+                    where the children weeded sugar beets and the girls
+                    helped cook for hired hands.
+                </p>
+
+                <img class="quilt-image" src="image/quilt.jpg" alt="Quilt image 2">
+
+                <p class="section-text">
+                    After Estelle passed away, her quilt was found in the
+                    cedar chest at the foot of her daughter’s bed. A classic
+                    two-color cotton quilt, it was most likely constructed
+                    when general stores, which sold a little bit of everything,
+                    began offering new, cheap fabrics manufactured in New
+                    England textile mills. Following the English proverb and
+                    work ethic, “A stitch in time saves nine,” Estelle
+                    evidently took pride in her work. She quilted ten stitches
+                    to an inch and, to this day, her quilt bares no holes.
+                </p>
+                
+                <img class="quilt-image" src="image/Audrey-quilt.jpg" alt="Quilt image 2">
+
+
+                <p class="section-text">
+                    The Delectable Mountains quilt pattern Estelle chose
+                    derives its name from the book The Pilgrim’s Progress,
+                    a Christian allegory that was, next to the Bible, the
+                    world’s most widely read text for about 200 years. My
+                    grandmother remembers the book as assigned school
+                    reading since it was one of the few books kept in most
+                    American homes. With its wondrous descriptions of the
+                    Celestial City and the Promised Land, as viewed from
+                    the Delectable Mountains, many early pioneers adopted
+                    this book to reinforce their faith during difficult times.
+                </p>
+
+                <p class="section-text">
+                    The Star of Bethlehem also takes pride of place in
+                    Estelle’s quilt, directly center. This medallion served
+                    as a metaphor for early homesteaders, who made
+                    journeys to the edge of the “New World” under the
+                    guidance of stars.
+                </p>
+            </div>
+
+            <svg class="generation-trail" aria-hidden="true">
+                <path></path>
+            </svg>
+        </section>
+
+    </main>
+
+<script>
+
+    /* POLO: toggle between Persian and English */
+    document.querySelectorAll(".polo-translation-toggle").forEach((passage) => {
+        function toggleTranslation() {
+            const persian = passage.querySelector(".polo-persian");
+            const english = passage.querySelector(".polo-english");
+
+            const showEnglish = persian.hidden === false;
+
+            persian.hidden = showEnglish;
+            english.hidden = !showEnglish;
+        }
+
+        passage.addEventListener("click", toggleTranslation);
+
+        passage.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                toggleTranslation();
+            }
+        });
+    });
+
+    /* POLO: flip each image between front and back */
+    document.querySelectorAll(".polo-flip").forEach((image) => {
+        image.addEventListener("click", () => {
+            image.classList.toggle("is-flipped");
+        });
+    });
+
+    document.querySelectorAll(".privacy-card").forEach((card) => {
+        card.addEventListener("click", () => {
+            card.classList.add("is-hidden");
+            card.setAttribute("aria-hidden", "true");
+            card.disabled = true;
+        });
+    });
+/* TERRITORY: drag images vertically or resize from the right edge */
+document.querySelectorAll(".territory-drag-image").forEach((image) => {
+    let isDragging = false;
+    let isResizing = false;
+    let startX = 0;
+    let startY = 0;
+    let startMarginTop = 0;
+    let startWidth = 0;
+
+    image.addEventListener("pointerdown", (event) => {
+        const rect = image.getBoundingClientRect();
+        const edgeZone = 12;
+
+        isResizing = event.clientX >= rect.right - edgeZone;
+        isDragging = !isResizing;
+
+        startX = event.clientX;
+        startY = event.clientY;
+        startMarginTop = parseFloat(getComputedStyle(image).marginTop) || 0;
+        startWidth = image.getBoundingClientRect().width;
+
+        image.setPointerCapture(event.pointerId);
+        event.preventDefault();
+    });
+
+    image.addEventListener("pointermove", (event) => {
+        if (isResizing) {
+            const movementX = event.clientX - startX;
+            const columnWidth = image.parentElement.getBoundingClientRect().width;
+            const newWidth = Math.max(
+                40,
+                Math.min(columnWidth - 12, startWidth + movementX)
+            );
+
+            image.style.width = `${(newWidth / columnWidth) * 100}%`;
+        } else if (isDragging) {
+            const movementY = event.clientY - startY;
+            image.style.marginTop = `${startMarginTop + movementY}px`;
+        }
+    });
+
+    function stopInteraction() {
+        isDragging = false;
+        isResizing = false;
+    }
+
+    image.addEventListener("pointerup", stopInteraction);
+    image.addEventListener("pointercancel", stopInteraction);
+
+    image.addEventListener("keydown", (event) => {
+        const currentMargin = parseFloat(getComputedStyle(image).marginTop) || 0;
+
+        if (event.key === "ArrowUp") {
+            image.style.marginTop = `${currentMargin - 10}px`;
+            event.preventDefault();
+        }
+
+        if (event.key === "ArrowDown") {
+            image.style.marginTop = `${currentMargin + 10}px`;
+            event.preventDefault();
+        }
+    });
+});
+
+
+
+    /* GENERATION: cursor-following path inside the Generation column */
+    const generationSection = document.querySelector(".generation-section");
+    const generationTrail = generationSection.querySelector(".generation-trail");
+    const generationPath = generationTrail.querySelector("path");
+
+    let trailPoints = [];
+    const maxTrailPoints = 45;
+    let isInsideGeneration = false;
+
+    function updateTrailPosition() {
+        const bounds = generationSection.getBoundingClientRect();
+
+        generationTrail.style.left = `${bounds.left}px`;
+        generationTrail.style.top = `${bounds.top}px`;
+        generationTrail.style.width = `${bounds.width}px`;
+        generationTrail.style.height = `${bounds.height}px`;
+
+        generationTrail.setAttribute(
+            "viewBox",
+            `0 0 ${bounds.width} ${bounds.height}`
+        );
+        generationTrail.setAttribute("preserveAspectRatio", "none");
+    }
+
+    function clearTrail() {
+        trailPoints = [];
+        generationPath.setAttribute("d", "");
+        isInsideGeneration = false;
+    }
+
+    updateTrailPosition();
+
+    window.addEventListener("resize", updateTrailPosition);
+    generationSection.addEventListener("scroll", updateTrailPosition, {
+        passive: true
+    });
+
+    document.addEventListener("pointermove", (event) => {
+        const bounds = generationSection.getBoundingClientRect();
+
+        updateTrailPosition();
+
+        const isInside =
+            event.clientX >= bounds.left &&
+            event.clientX <= bounds.right &&
+            event.clientY >= bounds.top &&
+            event.clientY <= bounds.bottom;
+
+        if (!isInside) {
+            if (isInsideGeneration) {
+                clearTrail();
+            }
+            return;
+        }
+
+        isInsideGeneration = true;
+
+        trailPoints.push({
+            x: event.clientX - bounds.left,
+            y: event.clientY - bounds.top
+        });
+
+        if (trailPoints.length > maxTrailPoints) {
+            trailPoints.shift();
+        }
+
+        let pathData = "";
+
+        trailPoints.forEach((point, index) => {
+            if (index === 0) {
+                pathData = `M ${point.x} ${point.y}`;
+            } else {
+                const previous = trailPoints[index - 1];
+                const midX = (previous.x + point.x) / 2;
+                const midY = (previous.y + point.y) / 2;
+
+                pathData += ` Q ${previous.x} ${previous.y} ${midX} ${midY}`;
+            }
+        });
+
+        if (trailPoints.length > 1) {
+            const lastPoint = trailPoints[trailPoints.length - 1];
+            pathData += ` L ${lastPoint.x} ${lastPoint.y}`;
+        }
+
+        generationPath.setAttribute("d", pathData);
+    });
+
+    document.addEventListener("pointerleave", clearTrail);
+</script>
+</body>
+</html>
